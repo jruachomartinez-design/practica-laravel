@@ -67,6 +67,22 @@ return [
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),
+            
+            // las lecturas van al esclavo (rocky-db2) con su usuario de puro SELECT;
+            // si no pongo DB_READ_* en el .env, se va al mismo de siempre y no truena nada
+            'read' => [
+                'host' => [env('DB_READ_HOST', env('DB_HOST', '127.0.0.1'))],
+                'port' => env('DB_READ_PORT', env('DB_PORT', '3306')),
+                'username' => env('DB_READ_USERNAME', env('DB_USERNAME', 'root')),
+                'password' => env('DB_READ_PASSWORD', env('DB_PASSWORD', '')),
+            ],
+            // lo que escribe (insert, update, delete, migraciones) siempre al maestro
+            'write' => [
+                'host' => [env('DB_HOST', '127.0.0.1')],
+            ],
+            // si ya escribí algo en esta petición, lo que lea después también sale del maestro
+            // (así el login no falla por si el esclavo va un poquito atrás)
+            'sticky' => true,
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
             'database' => env('DB_DATABASE', 'laravel'),
